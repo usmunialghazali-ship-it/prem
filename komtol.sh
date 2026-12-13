@@ -1,8 +1,22 @@
 #!/bin/bash
-# PREM V3 | Xray + Backup Tele + Lock/Unlock + Auto Multi-Login
+# PREM V4 | + LISENSI ANTI CURI
+clear
+echo "===== PREM V4 - LISENSI ====="
+echo "SC By Usmuni Alghazali - DILARANG COPY!"
+read -p "Masukin Lisensi: " LISENSI
+if [ "$LISENSI" != "PREM-USMUNI-2026" ]; then
+  echo ""
+  echo "❌ LISENSI SALAH!"
+  echo "SC ini milik Usmuni Alghazali!"
+  echo "Hubungi @alghazaliusmuni buat beli lisensi!"
+  exit 1
+fi
+echo "✅ Lisensi Benar! Lanjut Install..."
+sleep 2
+
 set -e
 clear
-echo "=== INSTALL PREM V3 ==="
+echo "=== INSTALL PREM V4 ==="
 apt update -y
 apt install -y curl wget socat cron iptables net-tools unzip jq
 
@@ -35,13 +49,13 @@ iptables -I INPUT -p tcp --dport 443 -j ACCEPT
 cat > /usr/local/bin/set-bot <<SEOF
 #!/bin/bash
 clear
-echo "=== SETTING BOT TELEGRAM ==="
+echo "=== SETTING BOT TELEGRAM - By Usmuni ==="
 read -p "Masukin Token Bot: " TOKEN
 read -p "Masukin ID Tele: " IDTELE
 echo "BOT_TOKEN=\"\$TOKEN\"" > /etc/xray/bot.conf
 echo "CHAT_ID=\"\$IDTELE\"" >> /etc/xray/bot.conf
 echo "Berhasil disimpan!"
-read -p "Tekan Enter balik ke menu..." 
+read -p "Tekan Enter balik ke menu..."
 menu
 SEOF
 chmod +x /usr/local/bin/set-bot
@@ -53,35 +67,30 @@ source /etc/xray/bot.conf
 if [ -z "\$BOT_TOKEN" ]; then echo "Bot belum di-setting! Ketik menu -> 6"; exit 1; fi
 DATE=\$(date +%Y-%m-%d-%H-%M)
 tar -czf /root/backup-\$DATE.tar.gz /usr/local/etc/xray/ /etc/xray/ /root/uuid-xray.txt 2>/dev/null
-curl -s -F document=@"/root/backup-\$DATE.tar.gz" "https://api.telegram.org/bot\$BOT_TOKEN/sendDocument?chat_id=\$CHAT_ID&caption=Backup VPS \$DATE - PREM" > /dev/null
+curl -s -F document=@"/root/backup-\$DATE.tar.gz" "https://api.telegram.org/bot\$BOT_TOKEN/sendDocument?chat_id=\$CHAT_ID&caption=Backup VPS \$DATE - PREM By Usmuni" > /dev/null
 rm -f /root/backup-\$DATE.tar.gz
 echo "Backup terkirim!"
 BEOF
 chmod +x /root/backup-tele.sh
 
-# ===== AUTO MULTI-LOGIN VMESS =====
+# ===== AUTO MULTI-LOGIN =====
 cat > /root/cek-multi.sh <<CEOF
 #!/bin/bash
 source /etc/xray/bot.conf
-# Cek IP beda di access.log 5 menit terakhir
 LOG="/var/log/xray/access.log"
-# Ambil IP yang konek via VMESS port 80
 IPS=\$(tail -n 2000 \$LOG 2>/dev/null | grep -oE "([0-9]{1,3}\.){3}[0-9]{1,3}" | sort -u | wc -l)
-# Kalo IP beda lebih dari 2, anggap multi-login
 if [ "\$IPS" -gt 2 ]; then
   UUID=\$(cat /root/uuid-xray.txt | cut -d' ' -f2)
   if ! grep -q "\$UUID" /etc/xray/locked.txt 2>/dev/null; then
     echo "\$UUID" >> /etc/xray/locked.txt
     systemctl restart xray
-    MSG="⚠️ MULTI-LOGIN TERDETEKSI! Akun \$UUID ke-LOCK otomatis. Total IP: \$IPS"
+    MSG="⚠️ MULTI-LOGIN TERDETEKSI! Akun \$UUID ke-LOCK otomatis. Total IP: \$IPS - PREM By Usmuni"
     echo "\$MSG"
     curl -s "https://api.telegram.org/bot\$BOT_TOKEN/sendMessage?chat_id=\$CHAT_ID&text=\$MSG" > /dev/null
   fi
 fi
 CEOF
 chmod +x /root/cek-multi.sh
-
-# Cron: Backup tiap jam 00:00, Cek Multi tiap 5 menit
 (crontab -l 2>/dev/null | grep -v backup-tele | grep -v cek-multi; echo "0 0 * * * bash /root/backup-tele.sh"; echo "*/5 * * * * bash /root/cek-multi.sh") | crontab -
 
 # ===== LOCK / UNLOCK =====
@@ -101,11 +110,12 @@ echo "Akun \$USER BERHASIL DI-UNLOCK!"
 UEOF
 chmod +x /usr/local/bin/lock /usr/local/bin/unlock
 
-# ===== MENU V3 =====
+# ===== MENU V4 =====
 cat > /usr/local/bin/menu <<MEOF
 #!/bin/bash
 clear
-echo "===== MENU PREM V3 ====="
+echo "===== MENU PREM V4 - By Usmuni Alghazali ====="
+echo "DILARANG COPY! Lisensi PREM-USMUNI-2026"
 echo "1. Lock Akun"
 echo "2. Unlock Akun"
 echo "3. Backup ke Telegram Sekarang"
@@ -130,8 +140,8 @@ chmod +x /usr/local/bin/menu
 systemctl enable xray
 systemctl restart xray
 echo "=============================="
-echo "SELESAI! PREM V3!"
+echo "SELESAI! PREM V4 - By Usmuni Alghazali!"
 echo "UUID: $UUID"
-echo "Auto Multi-Login: AKTIF (cek tiap 5 menit)"
+echo "Auto Multi-Login: AKTIF"
 echo "Ketik 'menu' -> 6 buat setting Bot!"
 echo "=============================="
